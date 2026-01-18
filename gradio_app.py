@@ -28,10 +28,10 @@ class RAGPipelineManager:
     def upload_file(self, file, openai_key: str) -> tuple:
         """Upload and save file locally"""
         if not openai_key.strip():
-            return None, "❌ Please provide OpenAI API key", "", "", "", ""
+            return None, "Please provide OpenAI API key", "", "", "", ""
             
         if file is None:
-            return None, "❌ Please upload a file", "", "", "", ""
+            return None, "Please upload a file", "", "", "", ""
             
         # Set OpenAI API key as environment variable (for container)
         os.environ["OPENAI_API_KEY"] = openai_key
@@ -44,19 +44,19 @@ class RAGPipelineManager:
             
             return (
                 file,
-                f"✅ File '{filename}' uploaded successfully!",
-                "📄 File Ready",
-                "⏳ Pending",
-                "⏳ Pending",
+                f"File '{filename}' uploaded successfully!",
+                "File Ready",
+                "Pending",
+                "Pending",
                 ""  # task_ids_display
             )
         except Exception as e:
-            return None, f"❌ Upload failed: {str(e)}", "", "", "", ""
+            return None, f"Upload failed: {str(e)}", "", "", "", ""
     
     def start_pipeline(self, file) -> tuple:
         """Start the RAG pipeline using direct function call"""
         if not self.uploaded_file_path:
-            return "❌ Please upload a file first", "❌ Error", "❌ Error", "❌ Error", ""
+            return "Please upload a file first", " Error", "Error", "Error", ""
             
         try:
             # Copy file to app directory for container access
@@ -83,17 +83,17 @@ class RAGPipelineManager:
                 self.persist_directory = persist_directory  # Store for later querying
                 
                 return (
-                    "✅ Pipeline started successfully!",
-                    "✅ Completed",
-                    "✅ Completed" if result.get("completed_tasks") and "transform_task" in result.get("completed_tasks", []) else "🔄 Running",
-                    "🔄 Running" if result.get("running_tasks") and "vectorstore_task" in result.get("running_tasks", []) else "⏳ Pending",
+                    "Pipeline started successfully!",
+                    "Completed",
+                    "Completed" if result.get("completed_tasks") and "transform_task" in result.get("completed_tasks", []) else "🔄 Running",
+                    "Running" if result.get("running_tasks") and "vectorstore_task" in result.get("running_tasks", []) else "⏳ Pending",
                     json.dumps(self.task_ids, indent=2)
                 )
             else:
-                return f"❌ Pipeline failed: {result.get('message')}", "❌ Error", "❌ Error", "❌ Error", ""
+                return f"Pipeline failed: {result.get('message')}", "Error", "Error", "Error", ""
                 
         except Exception as e:
-            return f"❌ Pipeline error: {str(e)}", "❌ Error", "❌ Error", "❌ Error", ""
+            return f"Pipeline error: {str(e)}", "Error", "Error", "Error", ""
     
     def check_task_status_with_progress(self, task_id: str) -> tuple:
         """Check individual task status and return progress percentage"""
@@ -102,16 +102,16 @@ class RAGPipelineManager:
             status = result.get("status", "Error")
             
             if status == "Completed":
-                return "✅ Completed", 100  # 100% progress
+                return "Completed", 100  # 100% progress
             elif status in ["Pending", "Running"]:
-                return "🔄 Running", 50  # 50% progress (running)
+                return "Running", 50  # 50% progress (running)
             elif status == "Error":
                 error_msg = result.get("error", "Unknown error")
-                return f"❌ Error: {error_msg}", 0  # 0% progress (error)
+                return f"Error: {error_msg}", 0  # 0% progress (error)
             else:
-                return f"🔄 {status}", 50  # Other states as running
+                return f"{status}", 50  # Other states as running
         except Exception as e:
-            return f"❌ Error: {str(e)}", 0
+            return f"Error: {str(e)}", 0
     
     def check_task_status(self, task_id: str) -> str:
         """Check individual task status using direct function call"""
@@ -122,9 +122,9 @@ class RAGPipelineManager:
         """Update progress of all tasks with progress bars"""
         if not self.task_ids:
             return (
-                0, "⏳ Pending",  # PDF progress and status
-                0, "⏳ Pending",  # Transform progress and status
-                0, "⏳ Pending",  # VectorStore progress and status
+                0, "Pending",  # PDF progress and status
+                0, "Pending",  # Transform progress and status
+                0, "Pending",  # VectorStore progress and status
                 False  # Query enabled
             )
             
@@ -133,7 +133,7 @@ class RAGPipelineManager:
         vectorstore_status, vectorstore_progress = self.check_task_status_with_progress(self.task_ids.get("vectorstore_task_id", ""))
         
         # Enable query if all tasks completed
-        all_completed = all(status == "✅ Completed" for status in [pdf_status, transform_status, vectorstore_status])
+        all_completed = all(status == "Completed" for status in [pdf_status, transform_status, vectorstore_status])
         
         if all_completed:
             self.pipeline_status = "completed"
@@ -259,7 +259,7 @@ def create_gradio_app():
         
         with gr.Row():
             with gr.Column(scale=1):
-                gr.HTML("<h3>📤 Step 1: Upload & Configure</h3>")
+                gr.HTML("<h3>Step 1: Upload & Configure</h3>")
                 
                 openai_key = gr.Textbox(
                     label="OpenAI API Key",
@@ -274,13 +274,13 @@ def create_gradio_app():
                     type="filepath"
                 )
                 
-                upload_btn = gr.Button("📤 Upload File", variant="primary")
+                upload_btn = gr.Button("Upload File", variant="primary")
                 upload_status = gr.Textbox(label="Upload Status", interactive=False)
                 
             with gr.Column(scale=1):
                 gr.HTML("<h3>⚙️ Step 2: Pipeline Progress</h3>")
                 
-                start_pipeline_btn = gr.Button("🚀 Start RAG Pipeline", variant="secondary")
+                start_pipeline_btn = gr.Button("Start RAG Pipeline", variant="secondary")
                 pipeline_status = gr.Textbox(label="Pipeline Status", interactive=False)
                 
                 # Compact Progress Dashboard
@@ -298,7 +298,7 @@ def create_gradio_app():
                                 border: 1px solid rgba(255,255,255,0.2);'>
                         <h4 style='text-align: center; margin: 0 0 15px 0; color: #2c3e50; font-size: 18px;
                                    text-shadow: 0 1px 2px rgba(0,0,0,0.1);'>
-                            📊 RAG Pipeline Progress Dashboard
+                            RAG Pipeline Progress Dashboard
                         </h4>
                     </div>
                     """)
@@ -355,21 +355,21 @@ def create_gradio_app():
                         """<div style='text-align: center; margin: 15px 0; padding: 10px; 
                            background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%); 
                            border-radius: 10px; font-weight: bold; color: #2c3e50;'>
-                           📈 Overall Progress: 0% Complete
+                           Overall Progress: 0% Complete
                         </div>"""
                     )
                 
                 # Collapsible Task IDs section
-                with gr.Accordion("🔍 Task Details", open=False):
+                with gr.Accordion("Task Details", open=False):
                     task_ids_display = gr.Code(label="Task IDs", language="json", interactive=False)
                 
-                refresh_btn = gr.Button("🔄 Refresh Progress", variant="tertiary")
+                refresh_btn = gr.Button("Refresh Progress", variant="tertiary")
         
         gr.HTML("<hr>")
         
         with gr.Row():
             with gr.Column():
-                gr.HTML("<h3>💬 Step 3: Query Your Document</h3>")
+                gr.HTML("<h3>Step 3: Query Your Document</h3>")
                 
                 question_input = gr.Textbox(
                     label="Ask a question about your document",
@@ -384,7 +384,7 @@ def create_gradio_app():
                     interactive=False  # Initially disabled
                 )
                 
-                query_btn = gr.Button("🔍 Query", variant="primary", interactive=False)
+                query_btn = gr.Button("Query", variant="primary", interactive=False)
                 
                 answer_output = gr.Markdown(
                     label="Answer",
@@ -408,21 +408,21 @@ def create_gradio_app():
             
             # Helper function to create styled status badges
             def create_status_badge(status, progress):
-                if "✅ Completed" in status:
+                if "Completed" in status:
                     badge_class = "status-completed"
-                    icon = "✅"
+                    icon = " "
                     text = "Completed"
-                elif "🔄 Running" in status:
+                elif " Running" in status:
                     badge_class = "status-running"
-                    icon = "🔄"
+                    icon = ""
                     text = "Running"
-                elif "❌ Error" in status:
+                elif "Error" in status:
                     badge_class = "status-error"
-                    icon = "❌"
+                    icon = ""
                     text = "Error"
                 else:
                     badge_class = "status-pending"
-                    icon = "⏳"
+                    icon = ""
                     text = "Pending"
                 
                 return f"""<div style='text-align: center; margin-top: 8px;'>
@@ -432,9 +432,9 @@ def create_gradio_app():
             overall_progress = round((pdf_progress + transform_progress + vector_progress) / 3)
             
             # Create progress labels with percentages and colors
-            pdf_label = create_progress_label("PDF Processing", "📄", pdf_progress, "#e74c3c")
-            transform_label = create_progress_label("Text Processing", "✂️", transform_progress, "#f39c12")
-            vector_label = create_progress_label("Vector Store", "🔍", vector_progress, "#27ae60")
+            pdf_label = create_progress_label("PDF Processing", "", pdf_progress, "#e74c3c")
+            transform_label = create_progress_label("Text Processing", "", transform_progress, "#f39c12")
+            vector_label = create_progress_label("Vector Store", "", vector_progress, "#27ae60")
             
             # Create status badges
             pdf_status_html = create_status_badge(pdf_stat, pdf_progress)
@@ -445,15 +445,15 @@ def create_gradio_app():
             if completed:
                 overall_color = "#27ae60"
                 overall_bg = "linear-gradient(135deg, #d5f4e6 0%, #a8e6cf 100%)"
-                overall_icon = "✅"
+                overall_icon = ""
             elif overall_progress > 0:
                 overall_color = "#f39c12"
                 overall_bg = "linear-gradient(135deg, #fef5d3 0%, #f9e79f 100%)"
-                overall_icon = "🔄"
+                overall_icon = ""
             else:
                 overall_color = "#7f8c8d"
                 overall_bg = "linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%)"
-                overall_icon = "📈"
+                overall_icon = ""
             
             overall_summary = f"""<div style='text-align: center; margin: 15px 0; padding: 12px; 
                                  background: {overall_bg}; border-radius: 10px; 
@@ -467,13 +467,13 @@ def create_gradio_app():
                 refresh_status = """<div style='text-align: center; padding: 8px; 
                                    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); 
                                    color: white; border-radius: 10px; margin-bottom: 15px; font-weight: bold;'>
-                                   ✅ Pipeline completed - Auto-refresh stopped</div>"""
+                                   Pipeline completed - Auto-refresh stopped</div>"""
                 timer_active = False
             else:
                 refresh_status = """<div style='text-align: center; padding: 8px; 
                                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
                                    color: white; border-radius: 10px; margin-bottom: 15px; font-weight: bold;'>
-                                   🔄 Auto-refreshing...</div>"""
+                                   Auto-refreshing...</div>"""
                 timer_active = True
             
             # Update query interface based on completion
@@ -486,7 +486,7 @@ def create_gradio_app():
                     gr.update(interactive=True, placeholder="Ask a question about your document..."),
                     gr.update(interactive=True),
                     gr.update(interactive=True),
-                    "✅ Pipeline completed! You can now query your document.",
+                    "Pipeline completed! You can now query your document.",
                     refresh_status,
                     gr.update(active=timer_active)  # Stop the timer
                 )
